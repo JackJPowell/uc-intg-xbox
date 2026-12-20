@@ -33,8 +33,7 @@ from datetime import datetime
 sys.path.insert(0, os.path.abspath(os.path.dirname(__file__)))
 
 from uc_intg_xbox.client import XboxClient  # noqa: E402
-from uc_intg_xbox.oauth_server import OAuthCallbackServer  # noqa: E402
-from uc_intg_xbox.setup_flow import _extract_code  # noqa: E402
+from ucapi_framework import OAuthCallbackOptions, OAuthCallbackSession  # noqa: E402
 
 TOKENS_FILE = "xbox_probe_tokens.json"
 LOG_FILE = "xbox_probe_log.txt"
@@ -61,22 +60,20 @@ async def sign_in(client_id: str, client_secret: str) -> XboxClient:
             await client.close()
             client = XboxClient(client_id, client_secret)
 
-    url = client.generate_auth_url()
-    server = OAuthCallbackServer()
+    session = OAuthCallbackSession(OAuthCallbackOptions(integration_name="Xbox probe"))
     try:
-        await server.start()
-    except Exception:  # noqa: BLE001
-        server = None
-    print("\nSign in with the Microsoft account linked to your Xbox:\n" + url + "\n")
-    webbrowser.open(url)
-    code = await server.wait_for_code(timeout=180) if server else None
-    if server:
-        await server.stop()
-    if not code:
-        pasted = input("Paste the address you landed on after signing in: ").strip()
-        code = _extract_code(pasted)
-    tokens = await client.exchange_code(code)
-    await client.close()
+        await session.start()
+        url = client.generate_auth_url(redirect_uri=session.redirect_uri, state=session.state)
+        print("\nSign in with the Microsoft account linked to your Xbox:\n" + url + "\n")
+        webbrowser.open(url)
+        result = await session.wait()
+        if not result.code:
+            raise RuntimeError("Authorization was denied. Run the probe again to retry.")
+        tokens = await client.exchange_code(result.code, redirect_uri=session.redirect_uri)
+    finally:
+        await session.close()
+        session.clear()
+        await client.close()
     client = XboxClient(client_id, client_secret)
     _save(await client.connect(tokens))
     return client

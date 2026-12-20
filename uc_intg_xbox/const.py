@@ -15,6 +15,5 @@ MAX_CONSECUTIVE_FAILURES = 5
 RECONNECT_INTERVAL = 30  # first reconnect attempt, doubles on failure
 RECONNECT_MAX = 900  # longest wait between reconnect attempts
 TOKEN_REFRESH_INTERVAL = 12 * 60 * 60
-OAUTH_CALLBACK_PORT = 8765
-OAUTH_REDIRECT_URI = "http://localhost:8765/callback"
+OAUTH_REDIRECT_URI = "https://connect.unfurled.link/oauth/callback"
 TITLEHUB_CONCURRENCY = 8

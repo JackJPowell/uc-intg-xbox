@@ -8,7 +8,7 @@ Xbox integration driver.
 import asyncio
 import logging
 
-from ucapi_framework import BaseIntegrationDriver
+from ucapi_framework import BaseIntegrationDriver, OAuthCallbackOptions
 
 from uc_intg_xbox.config import XboxConfig
 from uc_intg_xbox.device import XboxDevice
@@ -33,6 +33,7 @@ class XboxDriver(BaseIntegrationDriver[XboxDevice, XboxConfig]):
                 lambda cfg, dev: create_sensors(cfg, dev),
             ],
             driver_id="uc-intg-xbox",
+            oauth_callbacks=OAuthCallbackOptions(integration_name="Xbox"),
         )
         self._token_refresh_task: asyncio.Task | None = None
 

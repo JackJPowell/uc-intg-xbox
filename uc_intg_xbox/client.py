@@ -431,30 +431,26 @@ class XboxClient:
     async def insert_text(self, liveid: str, text: str) -> None:
         await self._send_command(self._client.smartglass.insert_text(liveid, text))
 
-    def generate_auth_url(self) -> str:
+    def generate_auth_url(self, *, redirect_uri: str, state: str) -> str:
         query_params = {
             "client_id": self._client_id,
             "response_type": "code",
             "approval_prompt": "auto",
             "scope": "Xboxlive.signin Xboxlive.offline_access",
-            "redirect_uri": OAUTH_REDIRECT_URI,
+            "redirect_uri": redirect_uri,
+            "state": state,
         }
         return str(httpx.URL(
             "https://login.live.com/oauth20_authorize.srf", params=query_params
         ))
 
-    async def exchange_code(self, code: str) -> dict | None:
+    async def exchange_code(self, code: str, *, redirect_uri: str) -> dict | None:
         ssl_context = ssl.create_default_context(cafile=certifi.where())
         self._session = httpx.AsyncClient(verify=ssl_context)
         self._auth_mgr = AuthenticationManager(
-            self._session, self._client_id, self._client_secret, OAUTH_REDIRECT_URI
+            self._session, self._client_id, self._client_secret, redirect_uri
         )
-        try:
-            await self._auth_mgr.request_tokens(code)
-        except httpx.HTTPStatusError as err:
-            body = err.response.text if err.response else "no response body"
-            _LOG.error("Token exchange HTTP error: %s - %s", err.response.status_code, body)
-            raise
+        await self._auth_mgr.request_tokens(code)
         self._client = XboxLiveClient(self._auth_mgr)
         self._xuid = self._client.xuid
         return self._auth_mgr.oauth.model_dump(mode="json")

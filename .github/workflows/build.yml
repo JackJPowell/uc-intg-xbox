@@ -88,7 +88,6 @@ jobs:
                 --hidden-import uc_intg_${INTG_NAME}.media_player_entity \
                 --hidden-import uc_intg_${INTG_NAME}.remote_entity \
                 --hidden-import uc_intg_${INTG_NAME}.sensor_entity \
-                --hidden-import uc_intg_${INTG_NAME}.oauth_server \
                 --paths . \
                 uc_intg_${INTG_NAME}/__init__.py"
 
