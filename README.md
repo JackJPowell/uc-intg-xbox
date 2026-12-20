@@ -179,7 +179,7 @@ docker run -d --name uc-intg-xbox --restart unless-stopped --network host -v xbo
 6. Click **"Register"** (don't add redirect URI yet)
 7. Copy your **Application (client) ID**
 8. Click **Authentication** → **Add a platform** → Select **"Mobile and desktop applications"**
-9. In **Custom redirect URIs**, enter: `http://localhost:8765/callback`
+9. In **Custom redirect URIs**, enter: `https://connect.unfurled.link/oauth/callback`
 10. Click **Configure**
 11. Set **"Allow public client flows"** to **YES** (this setting may appear at the bottom of the Authentication page)
 12. Click **Save**
@@ -201,7 +201,7 @@ docker run -d --name uc-intg-xbox --restart unless-stopped --network host -v xbo
 If you prefer using a client secret or Method 1 doesn't work:
 1. Follow steps 1-7 from Method 1
 2. Click **Authentication** → **Add a platform** → Select **"Web"**
-3. Enter redirect URI: `http://localhost:8765/callback`
+3. Enter redirect URI: `https://connect.unfurled.link/oauth/callback`
 4. Click **Configure**
 5. Go to **Certificates & secrets** → Click **"+ New client secret"**
 6. Add description, choose expiration (24 months recommended)
@@ -239,18 +239,23 @@ If you prefer using a client secret or Method 1 doesn't work:
 
 #### Page 2: Microsoft Authentication
 
-**Steps:**
-1. **Copy the Authorization URL** from the setup screen
-2. **Open it in a browser** on your phone or computer (not on the Remote)
-3. **Sign in** with your Microsoft account (the one linked to your Xbox)
-4. After signing in, your browser will redirect to `http://localhost:8765/callback?code=...`
-5. **The page won't load** — this is expected
-6. **Copy the entire URL** from your browser's address bar (the full URL including `http://localhost:8765/callback?code=...`)
-7. **Paste the full URL** into the **"Manual Code"** field in the setup flow
-8. Click **Submit**
-9. If you left the Device ID empty and have more than one console, choose your console from the list
+1. Open the authorization link from the setup screen in a browser on your phone or computer.
+2. Sign in with the Microsoft account linked to your Xbox.
+3. Follow the relay page instructions to return to the integration's callback listener.
+4. Return to the Remote's setup screen and click **Next**.
+5. If you left the Device ID empty and have more than one console, choose your console from the list.
 
-> **Important:** You must paste the **full redirect URL** (starting with `http://localhost:8765/callback?code=...`), not just the code portion. The integration will extract the authorization code automatically.
+If sign-in expires or fails, select **Restart sign-in** to get a new authorization link.
+To correct your Azure app credentials, cancel setup and start again.
+
+Register `https://connect.unfurled.link/oauth/callback` in your Azure app before
+signing in, including when updating an existing installation that used localhost.
+The integration uses the framework's OAuth relay and listens temporarily on TCP
+port **10999**. The browser must be able to reach the integration host on that
+port, and the integration needs outbound HTTPS access to the relay. Docker Compose
+publishes this port. No authorization URL or code needs to be pasted into setup.
+Use **Update OAuth authorization** with a selected console to renew its credentials;
+the Microsoft account must contain that console.
 
 #### Setup Complete
 After authentication, the integration creates these entities for your console:
