@@ -11,8 +11,9 @@ config.json
 .idea/
 .DS_Store
 
-# Testing files (local only, never push)
-tests/
+# Local test helpers, except OAuth regression coverage
+tests/*
+!tests/test_oauth_setup.py
 simulator/
 
 # Local-only build/dev artifacts (never push)
